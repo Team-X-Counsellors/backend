@@ -16,9 +16,9 @@ DATABASES = {
 # Railway/Render terminate TLS at their proxy. Without this header Django never sees the
 # request as secure and SECURE_SSL_REDIRECT below becomes an infinite redirect loop.
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-ALLOWED_HOSTS = list(ALLOWED_HOSTS) + ['.up.railway.app', '.railway.app']
+ALLOWED_HOSTS = list(ALLOWED_HOSTS) + ['.up.railway.app', '.railway.app', '.onrender.com']
 CSRF_TRUSTED_ORIGINS = config(
-    'CSRF_TRUSTED_ORIGINS', default='https://*.up.railway.app,https://jalimind.netlify.app', cast=Csv()
+    'CSRF_TRUSTED_ORIGINS', default='https://*.up.railway.app,https://*.onrender.com,https://jalimind.netlify.app', cast=Csv()
 )
 CORS_ALLOWED_ORIGINS = list(CORS_ALLOWED_ORIGINS) + ['https://jalimind.netlify.app']
 

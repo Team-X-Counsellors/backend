@@ -61,7 +61,7 @@ class ReferralListCreateView(APIView):
             except (CustomUser.DoesNotExist, ValueError, TypeError):
                 raise ValidationError({'student': 'Choose a student.'})
             # A counsellor may only refer students they have an appointment with.
-            if not student.student_appointments.filter(counselor=request.user.counselor_profile).exists():
+            if not student.student_appointments.filter(counselor__user=request.user).exists():
                 raise ValidationError({'student': 'You can only refer students you have a session with.'})
             ref = Referral.objects.create(student=student, resource=resource, referred_by=request.user, note=note)
         elif request.user.role == 'student':

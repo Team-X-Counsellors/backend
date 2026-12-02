@@ -6,6 +6,7 @@ from rest_framework.response import Response
 
 from api.permissions import IsStudent, IsCounselor, IsAdmin
 from .models import Appointment, AppointmentReview
+from .scheduling import overlaps
 from .serializers import AppointmentCreateSerializer, AppointmentDetailSerializer, AppointmentReviewSerializer
 
 
@@ -17,7 +18,7 @@ class AppointmentViewSet(viewsets.ModelViewSet):
         if user.is_student():
             return Appointment.objects.filter(student=user).select_related('counselor__user')
         if user.is_counselor():
-            return Appointment.objects.filter(counselor=user.counselor_profile).select_related('student')
+            return Appointment.objects.filter(counselor__user=user).select_related('student')
         if user.is_admin():
             return Appointment.objects.all().select_related('student', 'counselor__user')
         return Appointment.objects.none()
@@ -42,6 +43,10 @@ class AppointmentViewSet(viewsets.ModelViewSet):
             if set(serializer.validated_data) - {'status'} or \
                     serializer.validated_data.get('status') != Appointment.Status.CANCELLED:
                 raise PermissionDenied('Students can only cancel appointments.')
+        elif serializer.validated_data.get('status') not in (None, Appointment.Status.CANCELLED):
+            from rest_framework.exceptions import PermissionDenied
+            # Confirm and complete have their own actions, which check the current state.
+            raise PermissionDenied('Use the confirm or complete action to change the status.')
         serializer.save()
 
     def _transition(self, request, allowed_from, new_status):
@@ -57,6 +62,10 @@ class AppointmentViewSet(viewsets.ModelViewSet):
         appt, err = self._transition(request, (Appointment.Status.PENDING,), Appointment.Status.CONFIRMED)
         if err:
             return err
+        if overlaps(appt.counselor, appt.scheduled_at, appt.duration_minutes,
+                    statuses=(Appointment.Status.CONFIRMED, Appointment.Status.IN_PROGRESS), exclude_id=appt.id):
+            return Response({'error': 'You already have a confirmed session at that time.'},
+                            status=status.HTTP_400_BAD_REQUEST)
         if appt.session_type in (Appointment.SessionType.VIDEO, Appointment.SessionType.VOICE):
             appt.meeting_link = f'/call/{appt.id}'  # in-app call room, no third-party link needed
         appt.save()

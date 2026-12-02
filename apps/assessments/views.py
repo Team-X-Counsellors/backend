@@ -1,3 +1,4 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.exceptions import NotFound, ValidationError
@@ -7,6 +8,7 @@ from rest_framework.views import APIView
 
 from api.permissions import IsCounselor, IsStudent
 from apps.counselors.models import CounselorProfile
+from apps.sessions.scheduling import listed_counselors
 from apps.shadow_chat.services import CRISIS_RESOURCES
 from .instruments import INSTRUMENTS, public_view, score
 from .models import AssessmentResult
@@ -77,8 +79,8 @@ class ShareView(APIView):
             result.shared_with, result.shared_at = None, None
         else:
             try:
-                result.shared_with = CounselorProfile.objects.get(id=cid)
-            except (CounselorProfile.DoesNotExist, ValueError):
+                result.shared_with = listed_counselors().get(id=cid)
+            except (CounselorProfile.DoesNotExist, ValueError, DjangoValidationError):
                 raise ValidationError({'counselor': 'Counsellor not found.'})
             result.shared_at = timezone.now()
         result.save(update_fields=['shared_with', 'shared_at'])

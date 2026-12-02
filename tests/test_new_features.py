@@ -69,7 +69,8 @@ def test_counselor_claim_is_exclusive_and_replies_reach_student(counselor_client
 
     assert counselor_client.post(f'/api/shadow/queue/{sid}/claim/').status_code == 200
     other = CounselorProfile.objects.create(
-        user=type(counselor_user).objects.create_user(username='c2', password='x', role='counselor'))
+        user=type(counselor_user).objects.create_user(username='c2', password='x', role='counselor'),
+        license_verified=True)
     c2 = APIClient()
     c2.force_authenticate(user=other.user)
     assert c2.post(f'/api/shadow/queue/{sid}/claim/').status_code == 409
@@ -144,7 +145,7 @@ def counselor_client_factory(db):
 
     def make():
         u = CustomUser.objects.create_user(username='shared_c', password='x', role='counselor')
-        CounselorProfile.objects.create(user=u)
+        CounselorProfile.objects.create(user=u, license_verified=True)
         c = APIClient()
         c.force_authenticate(user=u)
         return u, c

@@ -1,6 +1,10 @@
+from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 from .models import Appointment, AppointmentReview
+from .scheduling import SESSION_MINUTES, free_times, listed_counselors
+
+NOT_FREE = 'That time is not free. Pick another one.'
 
 
 class AppointmentCreateSerializer(serializers.ModelSerializer):
@@ -13,9 +17,26 @@ class AppointmentCreateSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('Appointment must be scheduled in the future.')
         return value
 
+    def validate_duration_minutes(self, value):
+        if value != SESSION_MINUTES:
+            raise serializers.ValidationError(f'Sessions are {SESSION_MINUTES} minutes long.')
+        return value
+
+    @transaction.atomic
     def create(self, validated_data):
-        validated_data['student'] = self.context['request'].user
-        validated_data['status'] = Appointment.Status.PENDING
+        counselor = validated_data.get('counselor')
+        if counselor is None:
+            raise serializers.ValidationError({'counselor': 'Choose a counsellor.'})
+        # Lock this counsellor's row so two requests for one slot are checked one at a time.
+        counselor = listed_counselors().select_for_update().filter(pk=counselor.pk).first()
+        if counselor is None:
+            raise serializers.ValidationError({'counselor': 'This counsellor cannot be booked.'})
+        start = validated_data['scheduled_at']
+        if start not in free_times(counselor, timezone.localtime(start).date()):
+            raise serializers.ValidationError({'scheduled_at': NOT_FREE})
+        validated_data.update(
+            counselor=counselor, duration_minutes=SESSION_MINUTES,
+            student=self.context['request'].user, status=Appointment.Status.PENDING)
         return super().create(validated_data)
 
 
@@ -30,9 +51,10 @@ class AppointmentDetailSerializer(serializers.ModelSerializer):
             'scheduled_at', 'duration_minutes', 'status', 'session_type',
             'notes', 'counselor_notes', 'meeting_link', 'created_at', 'updated_at',
         ]
+        # Who and when are fixed once booked; changing them would bypass the clash check.
         read_only_fields = [
-            'id', 'student_id', 'student_name', 'counselor_name', 'counselor_notes',
-            'meeting_link', 'created_at',
+            'id', 'student_id', 'student_name', 'counselor', 'counselor_name', 'scheduled_at',
+            'duration_minutes', 'counselor_notes', 'meeting_link', 'created_at',
         ]
 
     def to_representation(self, instance):

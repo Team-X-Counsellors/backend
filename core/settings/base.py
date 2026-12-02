@@ -132,6 +132,21 @@ if _turn:
 # Where the web app (and its /workbooks/*.pdf downloads) is served. Set to the Netlify URL in prod.
 FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:3000').rstrip('/')
 
+# ---- Email -----------------------------------------------------------------------------
+# Set EMAIL_HOST (and credentials) to send real mail; otherwise messages go to the log.
+EMAIL_HOST = config('EMAIL_HOST', default='')
+EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
+EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
+EMAIL_TIMEOUT = 10
+EMAIL_BACKEND = ('django.core.mail.backends.smtp.EmailBackend' if EMAIL_HOST
+                 else 'django.core.mail.backends.console.EmailBackend')
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='noreply@jalimind.org')
+# Who hears about new counsellor applications. Empty = every active admin with an email.
+COUNSELLOR_REVIEW_EMAILS = config('COUNSELLOR_REVIEW_EMAILS', default='', cast=Csv())
+EMAIL_SEND_ASYNC = True  # tests send inline
+
 WHATSAPP_NUMBER = config('WHATSAPP_NUMBER', default='')  # digits only, e.g. 254700000000
 
 SIMPLE_JWT = {

@@ -6,7 +6,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from api.permissions import IsCounselor
+from api.permissions import IsVerifiedCounselor
 from .models import AnonymousSession, AnonymousMessage
 from .serializers import ShadowMessageSerializer
 from .services import post_message, close_session, serialize_message, maybe_cover_with_ai, ai_should_cover, CRISIS_RESOURCES
@@ -111,7 +111,7 @@ def _queue_item(s, mine=False):
 
 class CounselorQueueView(APIView):
     """Waiting chats (crisis first, then oldest) plus the chats I've already claimed."""
-    permission_classes = [IsCounselor]
+    permission_classes = [IsVerifiedCounselor]
 
     def get(self, request):
         profile = request.user.counselor_profile
@@ -127,7 +127,7 @@ class CounselorQueueView(APIView):
 
 
 class CounselorClaimView(APIView):
-    permission_classes = [IsCounselor]
+    permission_classes = [IsVerifiedCounselor]
 
     def post(self, request, session_id):
         profile = request.user.counselor_profile
@@ -163,7 +163,7 @@ def _my_session(request, session_id):
 
 
 class CounselorSessionView(APIView):
-    permission_classes = [IsCounselor]
+    permission_classes = [IsVerifiedCounselor]
 
     def get(self, request, session_id):
         session = _my_session(request, session_id)

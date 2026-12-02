@@ -261,6 +261,12 @@ Backend runs on Railway, frontend on Netlify (`https://jalimind.netlify.app`).
 | `REDIS_URL` | Add Railway's Redis plugin. Required if you ever run more than one instance. |
 | `WHATSAPP_NUMBER` | optional, digits only |
 | `CALL_TURN_URL` / `_USERNAME` / `_CREDENTIAL` | optional but recommended for reliable video calls |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `DEFAULT_FROM_EMAIL` | SMTP for counsellor application emails. Without `EMAIL_HOST`, messages only appear in the log. Check that your host allows outbound SMTP. |
+| `COUNSELLOR_REVIEW_EMAILS` | optional, comma-separated. Defaults to every active admin account with an email |
+
+**Counsellors:** students only see, book and share with counsellors whose **License verified** box is ticked. After upgrading, review **Counselor profiles** in the admin and tick the ones you have checked. New counsellors apply at `/counsellors/join`; approving an application verifies them.
+
+**Admins:** `createsuperuser` now creates a super admin. For a superuser made earlier, set its **Role** to *Super Admin* in the admin.
 
 **Netlify:** set `NEXT_PUBLIC_API_URL` to the Railway URL and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` to the same client ID, then redeploy.
 

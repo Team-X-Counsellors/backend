@@ -1,6 +1,7 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from .views import CounselorViewSet, CounselorProfileManageView
+from .applications import CounselorApplyView
 from .dashboard import (
     CounselorOverviewView, CounselorStudentsView, AvailabilityView,
     AvailabilityDetailView, BookableTimesView,
@@ -12,6 +13,7 @@ router = DefaultRouter()
 router.register('', CounselorViewSet, basename='counselor')
 
 urlpatterns = [
+    path('apply/', CounselorApplyView.as_view(), name='apply'),
     path('me/', CounselorProfileManageView.as_view(), name='counselor_me'),
     path('dashboard/', CounselorOverviewView.as_view(), name='dashboard'),
     path('students/', CounselorStudentsView.as_view(), name='students'),

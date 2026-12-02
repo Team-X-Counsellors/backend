@@ -19,10 +19,10 @@ CRISIS_KEYWORDS = [
 ]
 
 CRISIS_RESOURCES = [
-    {'country': 'Kenya', 'name': 'Befrienders Kenya', 'phone': '+254 722 178 177'},
-    {'country': 'Nigeria', 'name': 'SURPIN', 'phone': '+234 806 210 6493'},
-    {'country': 'Ghana', 'name': 'Mental Health Authority', 'phone': '0800 111 222'},
-    {'country': 'South Africa', 'name': 'SADAG', 'phone': '0800 456 789'},
+    {'country': 'Kenya', 'name': 'Befrienders Kenya (Mon-Fri 9am-5pm)', 'phone': '+254 722 178 177'},
+    {'country': 'Nigeria', 'name': 'SURPIN', 'phone': '0800 078 7746'},
+    {'country': 'Ghana', 'name': 'Mental Health Authority', 'phone': '0800 678 678'},
+    {'country': 'South Africa', 'name': 'SADAG Suicide Crisis Helpline', 'phone': '0800 567 567'},
 ]
 
 
@@ -89,7 +89,8 @@ SAFE_FALLBACK = ("I'm here with you. I'm an AI, and a counsellor will join as so
 
 def _no_counselor_available():
     Profile = apps.get_model('counselors', 'CounselorProfile')
-    return not Profile.objects.filter(is_available=True).exists()
+    return not Profile.objects.filter(
+        is_available=True, license_verified=True, user__is_active=True, user__role='counselor').exists()
 
 
 def ai_should_cover(session):

@@ -5,20 +5,21 @@ from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.filters import SearchFilter
 
-from .models import CounselorProfile
+from apps.sessions.scheduling import listed_counselors
 from .serializers import CounselorProfileSerializer
 from api.permissions import IsStudent, IsCounselor
 
 
 class CounselorViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = CounselorProfile.objects.filter(
-        user__is_active=True
-    ).select_related('user').prefetch_related('availability_slots')
     serializer_class = CounselorProfileSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [DjangoFilterBackend, SearchFilter]
     filterset_fields = ['is_available', 'accepts_anonymous']
     search_fields = ['user__first_name', 'user__last_name']
+
+    def get_queryset(self):
+        return (listed_counselors().select_related('user')
+                .prefetch_related('availability_slots').order_by('-rating', 'created_at'))
 
     @action(detail=True, methods=['post'], permission_classes=[IsStudent])
     def book(self, request, pk=None):

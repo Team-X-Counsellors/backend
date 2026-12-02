@@ -12,7 +12,21 @@ class IsCounselor(BasePermission):
     message = 'Access restricted to counselors.'
 
     def has_permission(self, request, view):
-        return request.user.is_authenticated and request.user.role == 'counselor'
+        if not (request.user.is_authenticated and request.user.role == 'counselor'):
+            return False
+        # An admin may set the role by hand without adding a profile. Create an empty,
+        # unverified one so the counsellor screens work.
+        from apps.counselors.models import CounselorProfile
+        CounselorProfile.objects.get_or_create(user=request.user)
+        return True
+
+
+class IsVerifiedCounselor(IsCounselor):
+    """For work with students who did not choose this counsellor (anonymous chats)."""
+    message = 'Your licence has not been verified yet. An admin needs to verify it first.'
+
+    def has_permission(self, request, view):
+        return super().has_permission(request, view) and request.user.counselor_profile.license_verified
 
 
 class IsAdmin(BasePermission):

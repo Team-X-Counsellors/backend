@@ -54,3 +54,52 @@ class CounselorAvailabilitySlot(models.Model):
     class Meta:
         db_table = 'counselors_availability_slot'
         unique_together = ('counselor', 'day_of_week', 'start_time')
+
+
+class CounselorApplication(models.Model):
+    """
+    A request to become a counsellor. Applying grants nothing: the account stays a student
+    until an admin has checked the licence and approved it.
+    """
+    class Status(models.TextChoices):
+        PENDING = 'pending', 'Pending review'
+        APPROVED = 'approved', 'Approved'
+        REJECTED = 'rejected', 'Not approved'
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='counselor_applications',
+    )
+    licensing_body = models.CharField(max_length=150)
+    license_number = models.CharField(max_length=100)
+    years_experience = models.PositiveSmallIntegerField(default=0)
+    specialties = models.JSONField(default=list)
+    languages = models.JSONField(default=list)
+    bio = models.TextField(max_length=2000)
+    # Kept in the database, not under MEDIA_ROOT: the host's disk is wiped on redeploy and a
+    # licence must never be reachable by a public URL.
+    document_data = models.BinaryField(null=True, blank=True)
+    document_type = models.CharField(max_length=40, blank=True)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    review_note = models.CharField(max_length=500, blank=True, help_text='Shown to the applicant.')
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name='+',
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'counselors_application'
+        ordering = ['-created_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user'], condition=models.Q(status='pending'),
+                name='one_pending_application_per_user',
+            ),
+        ]
+
+    def __str__(self):
+        return f"Application: {self.user.get_full_name() or self.user.username} ({self.status})"

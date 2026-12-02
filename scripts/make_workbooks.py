@@ -25,8 +25,8 @@ H2 = ParagraphStyle('H2', parent=base['Heading2'], fontName='Helvetica-Bold', fo
 BODY = ParagraphStyle('Body', parent=base['BodyText'], fontName='Helvetica', fontSize=11, leading=16, textColor=NIGHT)
 SMALL = ParagraphStyle('Small', parent=BODY, fontSize=9, leading=13, textColor=colors.HexColor('#5C5A80'))
 
-CRISIS = ('If you are in danger or thinking about hurting yourself, contact someone now: Kenya, Befrienders Kenya +254 722 178 177 · '
-          'Nigeria, SURPIN +234 806 210 6493 · Ghana, Mental Health Authority 0800 111 222 · South Africa, SADAG 0800 456 789. '
+CRISIS = ('If you are in danger or thinking about hurting yourself, contact someone now: Kenya, Befrienders Kenya +254 722 178 177 (Mon-Fri 9am-5pm) · '
+          'Nigeria, SURPIN 0800 078 7746 · Ghana, Mental Health Authority 0800 678 678 · South Africa, SADAG Suicide Crisis Helpline 0800 567 567. '
           'Or go to your university counselling centre.')
 
 

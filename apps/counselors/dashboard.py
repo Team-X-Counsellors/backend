@@ -10,11 +10,10 @@ from rest_framework.views import APIView
 
 from api.permissions import IsCounselor
 from apps.sessions.models import Appointment
+from apps.sessions.scheduling import ACTIVE, free_times, listed_counselors
 from apps.shadow_chat.models import AnonymousSession
 from .models import CounselorProfile, CounselorAvailabilitySlot
 from .serializers import CounselorAvailabilitySlotSerializer
-
-ACTIVE = (Appointment.Status.PENDING, Appointment.Status.CONFIRMED, Appointment.Status.IN_PROGRESS)
 
 
 def _appt(a):
@@ -39,6 +38,7 @@ class CounselorOverviewView(APIView):
         return Response({
             'name': request.user.first_name or request.user.username,
             'is_available': profile.is_available,
+            'license_verified': profile.license_verified,
             'pending_requests': [_appt(a) for a in mine.filter(status=Appointment.Status.PENDING).order_by('scheduled_at')[:20]],
             'upcoming': [_appt(a) for a in mine.filter(
                 status__in=(Appointment.Status.CONFIRMED, Appointment.Status.IN_PROGRESS),
@@ -116,28 +116,10 @@ class BookableTimesView(APIView):
 
     def get(self, request, counselor_id):
         try:
-            profile = CounselorProfile.objects.get(id=counselor_id)
+            profile = listed_counselors().get(id=counselor_id)
             day = datetime.strptime(request.query_params.get('date', ''), '%Y-%m-%d').date()
         except CounselorProfile.DoesNotExist:
             raise NotFound('Counsellor not found.')
         except ValueError:
             raise ValidationError({'date': 'Use YYYY-MM-DD.'})
-        tz = timezone.get_current_timezone()
-        now = timezone.now()
-        busy = list(Appointment.objects.filter(
-            counselor=profile, status__in=ACTIVE,
-            scheduled_at__gte=timezone.make_aware(datetime.combine(day, datetime.min.time()), tz),
-            scheduled_at__lt=timezone.make_aware(datetime.combine(day + timedelta(days=1), datetime.min.time()), tz),
-        ).values_list('scheduled_at', 'duration_minutes'))
-        times = []
-        for slot in profile.availability_slots.filter(is_active=True, day_of_week=day.weekday()):
-            cur = datetime.combine(day, slot.start_time)
-            end = datetime.combine(day, slot.end_time)
-            while cur + timedelta(minutes=60) <= end:
-                start = timezone.make_aware(cur, tz)
-                stop = start + timedelta(minutes=60)
-                clash = any(start < b + timedelta(minutes=d) and b < stop for b, d in busy)
-                if start > now and not clash:
-                    times.append(start.isoformat())
-                cur += timedelta(minutes=60)
-        return Response({'date': str(day), 'times': sorted(times)})
+        return Response({'date': str(day), 'times': [t.isoformat() for t in free_times(profile, day)]})

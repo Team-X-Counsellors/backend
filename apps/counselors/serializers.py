@@ -19,6 +19,6 @@ class CounselorProfileSerializer(serializers.ModelSerializer):
             'id', 'user_name', 'user_email', 'bio', 'specialties',
             'languages', 'years_experience', 'is_available',
             'rating', 'total_sessions', 'accepts_anonymous', 'avatar',
-            'availability_slots',
+            'availability_slots', 'license_verified',
         ]
-        read_only_fields = ['id', 'rating', 'total_sessions']
+        read_only_fields = ['id', 'rating', 'total_sessions', 'license_verified']

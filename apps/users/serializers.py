@@ -17,7 +17,8 @@ class RegisterSerializer(serializers.ModelSerializer):
             'consent_given', 'password', 'password_confirm',
         ]
         # SECURITY: `role` is deliberately NOT accepted here. Self-registration always
-        # creates a student; counsellors/admins are provisioned by an admin.
+        # creates a student. Counsellors apply and are approved by an admin; admins are
+        # provisioned by an admin.
         extra_kwargs = {'email': {'required': True}}
 
     def validate_email(self, value):

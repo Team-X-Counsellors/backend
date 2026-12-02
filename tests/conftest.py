@@ -30,7 +30,7 @@ def counselor_user(db):
         role='counselor',
         consent_given=True,
     )
-    CounselorProfile.objects.create(user=user)
+    CounselorProfile.objects.create(user=user, license_verified=True)
     return user
 
 
