@@ -22,6 +22,8 @@ class CustomUser(AbstractUser):
     preferred_language = models.CharField(max_length=10, default='en')
     consent_given = models.BooleanField(default=False)
     consent_given_at = models.DateTimeField(null=True, blank=True)
+    # When the person said they are 16 or older, the minimum age in the terms. Self-declared.
+    age_confirmed_at = models.DateTimeField(null=True, blank=True)
     is_anonymous_allowed = models.BooleanField(default=True)
     # Google's stable, never-reused account id (the ID token `sub` claim). Never key on email.
     google_sub = models.CharField(max_length=64, unique=True, null=True, blank=True)

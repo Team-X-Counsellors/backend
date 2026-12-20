@@ -8,13 +8,14 @@ from .models import CustomUser
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=8)
     password_confirm = serializers.CharField(write_only=True)
+    age_confirmed = serializers.BooleanField(write_only=True, required=False, default=False)
 
     class Meta:
         model = CustomUser
         fields = [
             'id', 'username', 'email', 'first_name', 'last_name',
             'university', 'preferred_language',
-            'consent_given', 'password', 'password_confirm',
+            'consent_given', 'age_confirmed', 'password', 'password_confirm',
         ]
         # SECURITY: `role` is deliberately NOT accepted here. Self-registration always
         # creates a student. Counsellors apply and are approved by an admin; admins are
@@ -31,6 +32,8 @@ class RegisterSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({'password_confirm': 'Passwords do not match.'})
         if not data.get('consent_given'):
             raise serializers.ValidationError({'consent_given': 'You must accept the privacy policy to register.'})
+        if not data.pop('age_confirmed', False):
+            raise serializers.ValidationError({'age_confirmed': 'You must be 16 or older to make an account.'})
         validate_password(data['password'])
         return data
 
@@ -39,6 +42,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         user = CustomUser(**validated_data, role=CustomUser.Role.STUDENT)
         user.set_password(password)
         user.consent_given_at = timezone.now()
+        user.age_confirmed_at = user.consent_given_at
         user.save()
         return user
 

@@ -12,7 +12,7 @@ pytestmark = pytest.mark.django_db
 
 REG = {
     'username': 'newbie', 'email': 'newbie@test.com', 'first_name': 'N', 'last_name': 'B',
-    'password': 'Str0ng-pass-93', 'password_confirm': 'Str0ng-pass-93', 'consent_given': True,
+    'password': 'Str0ng-pass-93', 'password_confirm': 'Str0ng-pass-93', 'consent_given': True, 'age_confirmed': True,
 }
 
 

@@ -4,6 +4,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import CustomUser
@@ -94,12 +95,21 @@ class GoogleLoginView(APIView):
             if existing:
                 # Link only because Google asserts this exact email is verified.
                 existing.google_sub = sub
-                existing.save(update_fields=['google_sub'])
+                fields = ['google_sub']
+                # Sign-up never proved who owns this address, so someone else may have set the
+                # password. Google has proved it now: retire that password and any open sessions.
+                # Admin accounts are made by the operator, not through sign-up.
+                if not (existing.is_admin() or existing.is_staff):
+                    existing.set_unusable_password()
+                    fields.append('password')
+                    for token in OutstandingToken.objects.filter(user=existing):
+                        BlacklistedToken.objects.get_or_create(token=token)
+                existing.save(update_fields=fields)
                 user = existing
             else:
-                if not request.data.get('consent_given'):
+                if not (request.data.get('consent_given') and request.data.get('age_confirmed')):
                     return Response(
-                        {'error': 'consent_required', 'detail': 'Please accept the privacy policy to create an account.'},
+                        {'error': 'consent_required', 'detail': 'Please confirm your age and accept the privacy policy to create an account.'},
                         status=status.HTTP_428_PRECONDITION_REQUIRED,
                     )
                 base = email.split('@')[0][:20] or 'student'
@@ -112,7 +122,7 @@ class GoogleLoginView(APIView):
                     first_name=info.get('given_name', '')[:150],
                     last_name=info.get('family_name', '')[:150],
                     role=CustomUser.Role.STUDENT,
-                    consent_given=True, consent_given_at=timezone.now(),
+                    consent_given=True, consent_given_at=timezone.now(), age_confirmed_at=timezone.now(),
                 )
                 user.set_unusable_password()
                 user.save()

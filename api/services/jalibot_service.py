@@ -2,6 +2,7 @@ import logging
 from datetime import timedelta
 from django.conf import settings
 from django.utils import timezone
+from api.services.crisis_text import normalise
 
 CRISIS_KEYWORDS = [
     # English
@@ -140,7 +141,7 @@ class JalibotService:
         )
 
     def detect_crisis(self, message: str) -> tuple:
-        lower = message.lower()
+        lower = normalise(message)
         found = [kw for kw in CRISIS_KEYWORDS if kw in lower]
         return bool(found), found
 

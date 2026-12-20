@@ -16,7 +16,7 @@ DETAILS = {
 }
 ACCOUNT = {
     'username': 'amina', 'email': 'amina@test.com', 'first_name': 'Amina', 'last_name': 'Otieno',
-    'password': 'Str0ng-pass-9', 'password_confirm': 'Str0ng-pass-9', 'consent_given': True,
+    'password': 'Str0ng-pass-9', 'password_confirm': 'Str0ng-pass-9', 'consent_given': True, 'age_confirmed': True,
 }
 
 

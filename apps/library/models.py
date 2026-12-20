@@ -10,6 +10,7 @@ class Resource(models.Model):
         AUDIO = 'audio', 'Audio'
         WORKBOOK = 'workbook', 'Workbook'
         INFOGRAPHIC = 'infographic', 'Infographic'
+        BOOK = 'book', 'Book'
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=300)

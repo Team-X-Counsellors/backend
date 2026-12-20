@@ -12,7 +12,7 @@ class TestRegistration:
             'password': 'securepass123!',
             'password_confirm': 'securepass123!',
             'role': 'student',
-            'consent_given': True,
+            'consent_given': True, 'age_confirmed': True,
         })
         assert res.status_code == 201
         assert 'access' in res.data
@@ -24,7 +24,7 @@ class TestRegistration:
             'email': 'bad@test.com',
             'password': 'securepass123!',
             'password_confirm': 'securepass123!',
-            'consent_given': False,
+            'consent_given': False, 'age_confirmed': True,
         })
         assert res.status_code == 400
 
@@ -34,7 +34,7 @@ class TestRegistration:
             'email': 'mis@test.com',
             'password': 'securepass123!',
             'password_confirm': 'differentpass!',
-            'consent_given': True,
+            'consent_given': True, 'age_confirmed': True,
         })
         assert res.status_code == 400
 

@@ -8,6 +8,7 @@ from django.apps import apps
 from django.conf import settings
 from django.utils import timezone
 
+from api.services.crisis_text import normalise
 from .models import AnonymousSession, AnonymousMessage
 
 # Here a keyword hit only prioritises the chat for a human counsellor; no AI is involved.
@@ -48,7 +49,7 @@ def broadcast(session, payload):
 def post_message(session, sender, content):
     msg = AnonymousMessage.objects.create(session=session, sender=sender, content=content)
     if sender == AnonymousMessage.Sender.USER and not session.crisis_flagged:
-        lower = content.lower()
+        lower = normalise(content)
         if any(k in lower for k in CRISIS_KEYWORDS):
             session.crisis_flagged = True
             session.save(update_fields=['crisis_flagged'])
