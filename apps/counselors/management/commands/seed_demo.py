@@ -1,11 +1,12 @@
 """
-Seed demo counsellors (with weekday availability), campus offices and library resources.
+Seed an admin, demo counsellors (with weekday availability), campus offices and library resources.
 
     python manage.py seed_demo --password "<choose one>"
 
 Safe to re-run (idempotent). Counsellor accounts are created with the password you pass, or a
 random one that is printed once. Refuses to run with DEBUG off unless --force is given, so demo
-accounts don't get created in production by accident.
+accounts don't get created in production by accident. The demo admin is only created with DEBUG on,
+even with --force.
 """
 import secrets
 from datetime import time
@@ -60,7 +61,7 @@ class Command(BaseCommand):
     help = 'Create demo counsellors, campus offices and library resources.'
 
     def add_arguments(self, parser):
-        parser.add_argument('--password', help='Password for the demo counsellor accounts')
+        parser.add_argument('--password', help='Password for the demo admin and counsellor accounts')
         parser.add_argument('--force', action='store_true', help='Allow running when DEBUG is off')
 
     def handle(self, *args, **opts):
@@ -87,6 +88,17 @@ class Command(BaseCommand):
                     counselor=profile, day_of_week=day, start_time=time(9, 0), defaults=dict(end_time=time(13, 0)))
                 CounselorAvailabilitySlot.objects.get_or_create(
                     counselor=profile, day_of_week=day, start_time=time(14, 0), defaults=dict(end_time=time(17, 0)))
+        if settings.DEBUG:
+            admin, new = CustomUser.objects.get_or_create(
+                username='demo.admin',
+                defaults=dict(first_name='Demo', last_name='Admin', email='admin@jalimind.demo',
+                              role='admin', consent_given=True),
+            )
+            if new:
+                admin.set_password(password)
+                admin.save()
+                created_accounts += 1
+            self.stdout.write('Admin account: admin@jalimind.demo')
         for uni, cat, name, desc in CAMPUS:
             CampusResource.objects.get_or_create(university=uni, category=cat, name=name, defaults=dict(description=desc))
         for title, kind, tags in LIBRARY:
@@ -101,4 +113,4 @@ class Command(BaseCommand):
             f'Seeded {len(COUNSELLORS)} counsellors, {len(CAMPUS)} campus offices, '
             f'{len(LIBRARY)} articles, {len(WORKBOOKS)} workbooks.'))
         if created_accounts and not opts['password']:
-            self.stdout.write(f'Counsellor password (shown once): {password}')
+            self.stdout.write(f'Password for the new demo accounts (shown once): {password}')
