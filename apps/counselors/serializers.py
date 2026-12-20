@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from .models import CounselorProfile, CounselorAvailabilitySlot
+from .photos import photo_path
 
 
 class CounselorAvailabilitySlotSerializer(serializers.ModelSerializer):
@@ -12,6 +13,7 @@ class CounselorProfileSerializer(serializers.ModelSerializer):
     user_name = serializers.CharField(source='user.get_full_name', read_only=True)
     user_email = serializers.EmailField(source='user.email', read_only=True)
     availability_slots = CounselorAvailabilitySlotSerializer(many=True, read_only=True)
+    avatar = serializers.SerializerMethodField()
 
     class Meta:
         model = CounselorProfile
@@ -22,3 +24,6 @@ class CounselorProfileSerializer(serializers.ModelSerializer):
             'availability_slots', 'license_verified',
         ]
         read_only_fields = ['id', 'rating', 'total_sessions', 'license_verified']
+
+    def get_avatar(self, obj):
+        return photo_path(obj)

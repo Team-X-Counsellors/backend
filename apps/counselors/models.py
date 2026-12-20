@@ -21,6 +21,9 @@ class CounselorProfile(models.Model):
     total_sessions = models.PositiveIntegerField(default=0)
     accepts_anonymous = models.BooleanField(default=True)
     avatar = models.ImageField(upload_to='counselors/', null=True, blank=True)
+    # Profile photo, kept in the database because the host's disk does not survive a deploy.
+    photo_data = models.BinaryField(null=True, blank=True)
+    photo_updated_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

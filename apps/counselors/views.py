@@ -19,7 +19,7 @@ class CounselorViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         return (listed_counselors().select_related('user')
-                .prefetch_related('availability_slots').order_by('-rating', 'created_at'))
+                .prefetch_related('availability_slots').defer('photo_data').order_by('-rating', 'created_at'))
 
     @action(detail=True, methods=['post'], permission_classes=[IsStudent])
     def book(self, request, pk=None):
