@@ -35,9 +35,14 @@ def room_group(session_id):
 
 
 def broadcast(session, payload):
-    layer = get_channel_layer()
-    if layer:
-        async_to_sync(layer.group_send)(room_group(session.id), {'type': 'chat.event', 'payload': payload})
+    """Best-effort live push. The message is already saved and both sides also poll, so a broken
+    channel layer (e.g. Redis unreachable) must not fail the request."""
+    try:
+        layer = get_channel_layer()
+        if layer:
+            async_to_sync(layer.group_send)(room_group(session.id), {'type': 'chat.event', 'payload': payload})
+    except Exception:
+        logging.getLogger(__name__).exception('Live push failed for an anonymous chat')
 
 
 def post_message(session, sender, content):
